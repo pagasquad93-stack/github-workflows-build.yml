@@ -1,1 +1,17 @@
-
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o gua-permata.zip
+      - run: docker run --rm -v "$PWD":/root/src -w /root/src notfl3/cargo-apk cargo quad-apk build
+      - run: mkdir hasil && find target/android-artifacts -name '*.apk' -exec cp {} hasil/ \;
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gua-permata-apk
+          path: hasil/*.apk
+          if-no-files-found: error
